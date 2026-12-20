@@ -19,17 +19,7 @@ import {
   type AuthUser,
 } from "../data/session.server";
 import type { Route } from "./+types/login";
-
-const DEMO_ACCOUNTS: Record<string, { password: string; user: AuthUser }> = {
-  "admin@example.com": {
-    password: "admin123",
-    user: { email: "admin@example.com", name: "Admin User", role: "Super Admin" },
-  },
-  "editor@example.com": {
-    password: "editor123",
-    user: { email: "editor@example.com", name: "Omar Hassan", role: "Editor" },
-  },
-};
+import { authenticateUser } from "../data/db.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await getOptionalUser(request);
@@ -41,22 +31,23 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
-  const email = String(formData.get("email") || "").trim().toLowerCase();
+  const email = String(formData.get("email") || "").trim();
   const password = String(formData.get("password") || "");
   const rawRedirect = String(formData.get("redirectTo") || "/admin");
   const redirectTo = rawRedirect.startsWith("/") ? rawRedirect : "/admin";
 
-  const account = DEMO_ACCOUNTS[email];
-  if (account && account.password === password) {
-    return createUserSession({
-      request,
-      user: account.user,
-      redirectTo,
-    });
+  const user = await authenticateUser(email, password);
+  if (!user) {
+    return { error: "Invalid email or password." };
   }
 
-  return { error: "Invalid email or password." };
+  return createUserSession({
+    request,
+    user,
+    redirectTo,
+  });
 }
+
 
 export default function LoginPage() {
   const actionData = useActionData<typeof action>();
@@ -76,7 +67,7 @@ export default function LoginPage() {
             </div>
             <h1 className="h4 fw-bold mb-1">Admin Sign In</h1>
             <div className="text-muted small">
-              <div>Super Admin: <code>admin@example.com</code> / <code>admin123</code></div>
+              <div>Admin: <code>admin@example.com</code> / <code>admin123</code></div>
               <div>Editor: <code>editor@example.com</code> / <code>editor123</code></div>
             </div>
           </div>

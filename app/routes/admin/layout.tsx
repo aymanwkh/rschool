@@ -43,7 +43,7 @@ export default function AdminLayout() {
   const { currentUser, unreadNotifications } = useLoaderData<typeof loader>();
   const [showMobileMenu, setShowMobileMenu] = useState(false);
 
-  const isSuperAdmin = currentUser.role === "Super Admin";
+  const isAdmin = currentUser.role === "Admin";
   const closeMenu = () => setShowMobileMenu(false);
 
   const SidebarNav = () => (
@@ -70,8 +70,8 @@ export default function AdminLayout() {
         </Nav.Link>
       </Nav.Item>
 
-      {/* Only render Settings for Super Admin */}
-      {isSuperAdmin && (
+      {/* Only render Settings for Admin */}
+      {isAdmin && (
         <Nav.Item>
           <Nav.Link
             as={NavLink}
@@ -147,14 +147,14 @@ export default function AdminLayout() {
               >
                 <PersonCircle size={20} />
                 <span className="d-none d-sm-inline">{currentUser.name}</span>
-                <Badge bg={isSuperAdmin ? "primary" : "secondary"}>
+                <Badge bg={isAdmin ? "primary" : "secondary"}>
                   {currentUser.role}
                 </Badge>
               </Dropdown.Toggle>
 
               <Dropdown.Menu>
                 <Dropdown.Header>{currentUser.email}</Dropdown.Header>
-                {isSuperAdmin && (
+                {isAdmin && (
                   <>
                     <Dropdown.Item as={Link} to="/admin/settings">
                       Settings

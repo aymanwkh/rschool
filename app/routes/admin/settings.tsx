@@ -4,12 +4,12 @@ import { requireRole } from "../../data/session.server";
 import type { Route } from "./+types/settings";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  await requireRole(request, ["Super Admin"]);
+  await requireRole(request, ["Admin"]);
   return null;
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  await requireRole(request, ["Super Admin"]);
+  await requireRole(request, ["Admin"]);
   const formData = await request.formData();
   const siteName = String(formData.get("siteName") || "");
   return { saved: true, siteName };
@@ -20,7 +20,7 @@ export default function SettingsPage() {
 
   return (
     <>
-      <h1 className="h3 mb-4">Settings (Super Admin Only)</h1>
+      <h1 className="h3 mb-4">Settings (Admin Only)</h1>
 
       {actionData?.saved && (
         <Alert variant="success" dismissible>

@@ -1,10 +1,50 @@
 import { createCookieSessionStorage, redirect } from "react-router";
 
-export type UserRole = "Super Admin" | "Editor" | "Viewer";
+export type UserRole = "Admin" | "Editor" | "Viewer";
+
 export interface AuthUser {
   email: string;
   name: string;
   role: UserRole;
+}
+
+// Add these types and helpers to app/data/session.server.ts
+
+export type Permission =
+  | "users:read"
+  | "users:create"
+  | "users:update"
+  | "users:delete"
+  | "settings:manage";
+
+const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
+  Admin: [
+    "users:read",
+    "users:create",
+    "users:update",
+    "users:delete",
+    "settings:manage",
+  ],
+  Editor: ["users:read", "users:create", "users:update"],
+  Viewer: ["users:read"],
+};
+
+export function hasPermission(user: AuthUser, permission: Permission): boolean {
+  return ROLE_PERMISSIONS[user.role]?.includes(permission) ?? false;
+}
+
+export async function requirePermission(
+  request: Request,
+  permission: Permission
+): Promise<AuthUser> {
+  const user = await requireUser(request);
+  if (!hasPermission(user, permission)) {
+    throw new Response(`Forbidden: Missing "${permission}" permission.`, {
+      status: 403,
+      statusText: "Forbidden",
+    });
+  }
+  return user;
 }
 
 const sessionStorage = createCookieSessionStorage<{ user?: AuthUser }>({

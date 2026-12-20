@@ -1,9 +1,9 @@
 import { useLoaderData, Link } from "react-router";
 import { Row, Col, Card, Table, Badge, Button } from "react-bootstrap";
-import { getUsers } from "../../data/mockDb.server";
+import { getUsers } from "../../data/db.server";
 
 export async function loader() {
-  const users = getUsers();
+  const users = await getUsers();
   return {
     stats: [
       { label: "Total Users", value: String(users.length), trend: "+12%" },
